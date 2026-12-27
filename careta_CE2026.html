@@ -29,17 +29,16 @@
     object-fit: cover;
   }
 
-  /* Banda en el tercio inferior (eje vertical ~78-82%) */
+  /* Banda en el tercio inferior */
   .matchup {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 13%;
-    height: 22vh;
+    bottom: 10%;
     display: grid;
-    grid-template-columns: 1fr minmax(110px, 16vw) 1fr;
-    align-items: center;
-    padding: 0 8%;
+    grid-template-columns: 1fr 180px 1fr;
+    align-items: end;
+    padding: 0 7%;
     opacity: 0;
     transition: opacity 700ms ease-out;
     pointer-events: none;
@@ -50,24 +49,48 @@
 
   .team {
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .logo-box {
+    width: 220px;
+    height: 160px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    height: 100%;
   }
-  .team img {
-    max-width: 100%;
-    max-height: 100%;
+
+  .logo-box img {
+    max-width: 220px;
+    max-height: 160px;
     width: auto;
     height: auto;
     object-fit: contain;
     filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
+    border-radius: 8px;
+  }
+
+  .team-name {
+    color: #fff;
+    font-size: clamp(20px, 2.2vw, 34px);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.05;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+    max-width: 340px;
   }
 
   .vs-slot {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100%;
+    height: 160px;
+    margin-bottom: 36px;
   }
 
   .vs {
@@ -77,19 +100,25 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100%;
   }
   .vs.show {
     opacity: 1;
     transform: scale(1);
   }
   .vs img {
-    max-width: 100%;
-    max-height: 85%;
+    max-width: 150px;
+    max-height: 130px;
     width: auto;
     height: auto;
     object-fit: contain;
     filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
+  }
+  .vs-fallback {
+    color: #fff;
+    font-size: 52px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
   }
 </style>
 </head>
@@ -99,17 +128,24 @@
 
   <div id="matchup" class="matchup">
     <div class="team">
-      <img id="homeLogo" alt="" />
+      <div class="logo-box">
+        <img id="homeLogo" alt="" />
+      </div>
+      <div id="homeName" class="team-name"></div>
     </div>
 
     <div class="vs-slot">
       <div id="vsBox" class="vs">
         <img id="vsImg" alt="VS" />
+        <div id="vsFallback" class="vs-fallback" style="display:none;">VS</div>
       </div>
     </div>
 
     <div class="team">
-      <img id="awayLogo" alt="" />
+      <div class="logo-box">
+        <img id="awayLogo" alt="" />
+      </div>
+      <div id="awayName" class="team-name"></div>
     </div>
   </div>
 </div>
@@ -118,19 +154,42 @@
   const p = new URLSearchParams(location.search);
 
   const videoUrl = p.get("video") || "intro.mp4";
-  const vsUrl    = p.get("vs") || "vs.gif";
-  const homeLogo = p.get("homeLogo") || "local.png";
-  const awayLogo = p.get("awayLogo") || "visitante.png";
+  const vsUrl    = p.get("vs") || "";
+  const homeLogo = p.get("homeLogo") || "";
+  const awayLogo = p.get("awayLogo") || "";
+  const homeName = p.get("home") || "LOCAL";
+  const awayName = p.get("away") || "VISITANTE";
   const fadeMs   = Number(p.get("fadeMs") || 700);
   const waitMs   = Number(p.get("waitMs") || 2000);
 
-  const video   = document.getElementById("bgVideo");
-  const matchup = document.getElementById("matchup");
-  const vsBox   = document.getElementById("vsBox");
+  const video      = document.getElementById("bgVideo");
+  const matchup    = document.getElementById("matchup");
+  const vsBox      = document.getElementById("vsBox");
+  const vsImg      = document.getElementById("vsImg");
+  const vsFallback = document.getElementById("vsFallback");
 
-  document.getElementById("homeLogo").src = homeLogo;
-  document.getElementById("awayLogo").src = awayLogo;
-  document.getElementById("vsImg").src = vsUrl;
+  document.getElementById("homeName").textContent = homeName;
+  document.getElementById("awayName").textContent = awayName;
+
+  const homeImg = document.getElementById("homeLogo");
+  const awayImg = document.getElementById("awayLogo");
+
+  if (homeLogo) homeImg.src = homeLogo;
+  if (awayLogo) awayImg.src = awayLogo;
+
+  homeImg.addEventListener("error", () => { homeImg.style.display = "none"; });
+  awayImg.addEventListener("error", () => { awayImg.style.display = "none"; });
+
+  if (vsUrl) {
+    vsImg.src = vsUrl;
+    vsImg.addEventListener("error", () => {
+      vsImg.style.display = "none";
+      vsFallback.style.display = "block";
+    });
+  } else {
+    vsImg.style.display = "none";
+    vsFallback.style.display = "block";
+  }
 
   matchup.style.transitionDuration = `${fadeMs}ms`;
 
