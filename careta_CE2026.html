@@ -29,13 +29,17 @@
     object-fit: cover;
   }
 
+  /* Banda en el tercio inferior (eje vertical ~78-82%) */
   .matchup {
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    bottom: 13%;
+    height: 22vh;
     display: grid;
-    grid-template-columns: 1fr 220px 1fr;
+    grid-template-columns: 1fr minmax(110px, 16vw) 1fr;
     align-items: center;
-    padding: 0 6%;
+    padding: 0 8%;
     opacity: 0;
     transition: opacity 700ms ease-out;
     pointer-events: none;
@@ -46,45 +50,46 @@
 
   .team {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 18px;
-    color: #fff;
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
-    text-align: center;
+    justify-content: center;
+    height: 100%;
   }
   .team img {
-    width: clamp(120px, 12vw, 210px);
-    height: clamp(120px, 12vw, 210px);
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
     object-fit: contain;
-  }
-  .team span {
-    font-size: clamp(22px, 2.8vw, 48px);
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    line-height: 1.05;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
   }
 
   .vs-slot {
     display: flex;
     align-items: center;
     justify-content: center;
+    height: 100%;
   }
 
   .vs {
     opacity: 0;
     transform: scale(0.55);
     transition: opacity 300ms ease-out, transform 420ms cubic-bezier(0.2, 1.25, 0.4, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
   }
   .vs.show {
     opacity: 1;
     transform: scale(1);
   }
   .vs img {
-    width: clamp(120px, 11vw, 190px);
-    height: clamp(120px, 11vw, 190px);
+    max-width: 100%;
+    max-height: 85%;
+    width: auto;
+    height: auto;
     object-fit: contain;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
   }
 </style>
 </head>
@@ -95,7 +100,6 @@
   <div id="matchup" class="matchup">
     <div class="team">
       <img id="homeLogo" alt="" />
-      <span id="homeName"></span>
     </div>
 
     <div class="vs-slot">
@@ -106,7 +110,6 @@
 
     <div class="team">
       <img id="awayLogo" alt="" />
-      <span id="awayName"></span>
     </div>
   </div>
 </div>
@@ -115,11 +118,9 @@
   const p = new URLSearchParams(location.search);
 
   const videoUrl = p.get("video") || "intro.mp4";
-  const vsUrl    = p.get("vs") || "assets/vs.gif";
-  const homeLogo = p.get("homeLogo") || "assets/local.png";
-  const awayLogo = p.get("awayLogo") || "assets/visitante.png";
-  const homeName = p.get("home") || "LOCAL";
-  const awayName = p.get("away") || "VISITANTE";
+  const vsUrl    = p.get("vs") || "vs.gif";
+  const homeLogo = p.get("homeLogo") || "local.png";
+  const awayLogo = p.get("awayLogo") || "visitante.png";
   const fadeMs   = Number(p.get("fadeMs") || 700);
   const waitMs   = Number(p.get("waitMs") || 2000);
 
@@ -127,8 +128,6 @@
   const matchup = document.getElementById("matchup");
   const vsBox   = document.getElementById("vsBox");
 
-  document.getElementById("homeName").textContent = homeName;
-  document.getElementById("awayName").textContent = awayName;
   document.getElementById("homeLogo").src = homeLogo;
   document.getElementById("awayLogo").src = awayLogo;
   document.getElementById("vsImg").src = vsUrl;
