@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: 16 / 9;
+    margin: auto;
+  }
+
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .matchup {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 220px 1fr;
+    align-items: center;
+    padding: 0 6%;
+    opacity: 0;
+    transition: opacity 700ms ease-out;
+    pointer-events: none;
+  }
+  .matchup.visible {
+    opacity: 1;
+  }
+
+  .team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    color: #fff;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    text-align: center;
+  }
+  .team img {
+    width: clamp(120px, 12vw, 210px);
+    height: clamp(120px, 12vw, 210px);
+    object-fit: contain;
+  }
+  .team span {
+    font-size: clamp(22px, 2.8vw, 48px);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+
+  .vs-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .vs {
+    opacity: 0;
+    transform: scale(0.55);
+    transition: opacity 300ms ease-out, transform 420ms cubic-bezier(0.2, 1.25, 0.4, 1);
+  }
+  .vs.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .vs img {
+    width: clamp(120px, 11vw, 190px);
+    height: clamp(120px, 11vw, 190px);
+    object-fit: contain;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <video id="bgVideo" autoplay muted playsinline preload="auto"></video>
+
+  <div id="matchup" class="matchup">
+    <div class="team">
+      <img id="homeLogo" alt="" />
+      <span id="homeName"></span>
+    </div>
+
+    <div class="vs-slot">
+      <div id="vsBox" class="vs">
+        <img id="vsImg" alt="VS" />
+      </div>
+    </div>
+
+    <div class="team">
+      <img id="awayLogo" alt="" />
+      <span id="awayName"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const p = new URLSearchParams(location.search);
+
+  const videoUrl = p.get("video") || "assets/intro.mp4";
+  const vsUrl    = p.get("vs") || "assets/vs.gif";
+  const homeLogo = p.get("homeLogo") || "assets/local.png";
+  const awayLogo = p.get("awayLogo") || "assets/visitante.png";
+  const homeName = p.get("home") || "LOCAL";
+  const awayName = p.get("away") || "VISITANTE";
+  const fadeMs   = Number(p.get("fadeMs") || 700);
+  const waitMs   = Number(p.get("waitMs") || 2000);
+
+  const video   = document.getElementById("bgVideo");
+  const matchup = document.getElementById("matchup");
+  const vsBox   = document.getElementById("vsBox");
+
+  document.getElementById("homeName").textContent = homeName;
+  document.getElementById("awayName").textContent = awayName;
+  document.getElementById("homeLogo").src = homeLogo;
+  document.getElementById("awayLogo").src = awayLogo;
+  document.getElementById("vsImg").src = vsUrl;
+
+  matchup.style.transitionDuration = `${fadeMs}ms`;
+
+  let triggered = false;
+  function startSequence() {
+    if (triggered) return;
+    triggered = true;
+    matchup.classList.add("visible");
+    setTimeout(() => vsBox.classList.add("show"), fadeMs + waitMs);
+  }
+
+  video.src = videoUrl;
+  video.addEventListener("ended", startSequence);
+  video.addEventListener("timeupdate", () => {
+    if (video.duration && video.currentTime >= video.duration - 0.12) {
+      startSequence();
+    }
+  });
+  video.play().catch(() => {});
+</script>
+</body>
+</html>
