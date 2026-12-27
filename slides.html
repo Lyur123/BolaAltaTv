@@ -1,214 +1,117 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<style>
-  html, body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: transparent;
-    font-family: system-ui, -apple-system, sans-serif;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bola Alta TV - Overlay Escenarios</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-  .stage {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    aspect-ratio: 16 / 9;
-    margin: auto;
-  }
+    #stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
 
-  video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+    #stage.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
 
-  /* Banda en el tercio inferior */
-  .matchup {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 10%;
-    display: grid;
-    grid-template-columns: 1fr 180px 1fr;
-    align-items: end;
-    padding: 0 7%;
-    opacity: 0;
-    transition: opacity 700ms ease-out;
-    pointer-events: none;
-  }
-  .matchup.visible {
-    opacity: 1;
-  }
+    #overlay-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
 
-  .team {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-  }
-
-  .logo-box {
-    width: 220px;
-    height: 160px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .logo-box img {
-    max-width: 220px;
-    max-height: 160px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
-    border-radius: 8px;
-  }
-
-  .team-name {
-    color: #fff;
-    font-size: clamp(20px, 2.2vw, 34px);
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    text-align: center;
-    line-height: 1.05;
-    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
-    max-width: 340px;
-  }
-
-  .vs-slot {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 160px;
-    margin-bottom: 36px;
-  }
-
-  .vs {
-    opacity: 0;
-    transform: scale(0.55);
-    transition: opacity 300ms ease-out, transform 420ms cubic-bezier(0.2, 1.25, 0.4, 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .vs.show {
-    opacity: 1;
-    transform: scale(1);
-  }
-  .vs img {
-    max-width: 150px;
-    max-height: 130px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
-  }
-  .vs-fallback {
-    color: #fff;
-    font-size: 52px;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
-  }
-</style>
+    /* Botón discreto solo si el navegador bloquea el autoplay */
+    #unlock-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 18px;
+      font-family: system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #facc15;
+      border-radius: 10px;
+      cursor: pointer;
+      display: none;
+      z-index: 99;
+    }
+  </style>
 </head>
 <body>
-<div class="stage">
-  <video id="bgVideo" autoplay muted playsinline preload="auto"></video>
-
-  <div id="matchup" class="matchup">
-    <div class="team">
-      <div class="logo-box">
-        <img id="homeLogo" alt="" />
-      </div>
-      <div id="homeName" class="team-name"></div>
-    </div>
-
-    <div class="vs-slot">
-      <div id="vsBox" class="vs">
-        <img id="vsImg" alt="VS" />
-        <div id="vsFallback" class="vs-fallback" style="display:none;">VS</div>
-      </div>
-    </div>
-
-    <div class="team">
-      <div class="logo-box">
-        <img id="awayLogo" alt="" />
-      </div>
-      <div id="awayName" class="team-name"></div>
-    </div>
+  <div id="stage">
+    <img id="overlay-img" alt="Escenario Copa España" />
   </div>
-</div>
 
-<script>
-  const p = new URLSearchParams(location.search);
+  <!-- Cambia 'fanfarria.mp3' por el nombre exacto de tu archivo de audio en GitLab -->
+  <audio id="fanfarria" src="fanfarria.mp3" preload="auto"></audio>
 
-  const videoUrl = p.get("video") || "intro.mp4";
-  const vsUrl    = p.get("vs") || "";
-  const homeLogo = p.get("homeLogo") || "";
-  const awayLogo = p.get("awayLogo") || "";
-  const homeName = p.get("home") || "LOCAL";
-  const awayName = p.get("away") || "VISITANTE";
-  const fadeMs   = Number(p.get("fadeMs") || 700);
-  const waitMs   = Number(p.get("waitMs") || 2000);
+  <button id="unlock-btn" type="button">🔊 Reproducir fanfarria</button>
 
-  const video      = document.getElementById("bgVideo");
-  const matchup    = document.getElementById("matchup");
-  const vsBox      = document.getElementById("vsBox");
-  const vsImg      = document.getElementById("vsImg");
-  const vsFallback = document.getElementById("vsFallback");
+  <script>
+    const SCENARIOS = {
+      '1': 'ceprimeras2026.jpg',
+      '2': 'cesegundas.jpg',
+      '3': '1798411966443.jpg'
+    };
 
-  document.getElementById("homeName").textContent = homeName;
-  document.getElementById("awayName").textContent = awayName;
+    const params = new URLSearchParams(window.location.search);
+    const key =
+      params.get('n') ||
+      params.get('img') ||
+      params.get('escenario') ||
+      window.location.hash.replace('#', '') ||
+      '1';
 
-  const homeImg = document.getElementById("homeLogo");
-  const awayImg = document.getElementById("awayLogo");
+    const imgFile = SCENARIOS[key];
+    const stage = document.getElementById('stage');
+    const imgEl = document.getElementById('overlay-img');
+    const audioEl = document.getElementById('fanfarria');
+    const unlockBtn = document.getElementById('unlock-btn');
 
-  if (homeLogo) homeImg.src = homeLogo;
-  if (awayLogo) awayImg.src = awayLogo;
-
-  homeImg.addEventListener("error", () => { homeImg.style.display = "none"; });
-  awayImg.addEventListener("error", () => { awayImg.style.display = "none"; });
-
-  if (vsUrl) {
-    vsImg.src = vsUrl;
-    vsImg.addEventListener("error", () => {
-      vsImg.style.display = "none";
-      vsFallback.style.display = "block";
-    });
-  } else {
-    vsImg.style.display = "none";
-    vsFallback.style.display = "block";
-  }
-
-  matchup.style.transitionDuration = `${fadeMs}ms`;
-
-  let triggered = false;
-  function startSequence() {
-    if (triggered) return;
-    triggered = true;
-    matchup.classList.add("visible");
-    setTimeout(() => vsBox.classList.add("show"), fadeMs + waitMs);
-  }
-
-  video.src = videoUrl;
-  video.addEventListener("ended", startSequence);
-  video.addEventListener("timeupdate", () => {
-    if (video.duration && video.currentTime >= video.duration - 0.12) {
-      startSequence();
+    function playSound() {
+      audioEl.currentTime = 0;
+      const p = audioEl.play();
+      if (p !== undefined) {
+        p.then(() => {
+          unlockBtn.style.display = 'none';
+        }).catch(() => {
+          // Si el navegador bloquea el autoplay sin clic previo
+          unlockBtn.style.display = 'block';
+        });
+      }
     }
-  });
-  video.play().catch(() => {});
-</script>
+
+    unlockBtn.addEventListener('click', playSound);
+
+    if (imgFile) {
+      imgEl.onload = () => {
+        stage.classList.add('visible');
+        playSound();
+      };
+      imgEl.src = imgFile;
+    }
+  </script>
 </body>
 </html>
