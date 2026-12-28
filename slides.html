@@ -40,7 +40,6 @@
       object-fit: contain;
     }
 
-    /* Botón discreto solo si el navegador bloquea el autoplay */
     #unlock-btn {
       position: fixed;
       bottom: 24px;
@@ -50,7 +49,7 @@
       font-weight: 700;
       font-size: 16px;
       color: #fff;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.9);
       border: 2px solid #facc15;
       border-radius: 10px;
       cursor: pointer;
@@ -64,10 +63,9 @@
     <img id="overlay-img" alt="Escenario Copa España" />
   </div>
 
-  <!-- Cambia 'fanfarria.mp3' por el nombre exacto de tu archivo de audio en GitLab -->
-  <audio id="fanfarria" src="fanfarria.mp3" preload="auto"></audio>
+  <audio id="fanfarria" src="./fanfarria.mp3" preload="auto" playsinline></audio>
 
-  <button id="unlock-btn" type="button">🔊 Reproducir fanfarria</button>
+  <button id="unlock-btn" type="button">🔊 Escuchar fanfarria</button>
 
   <script>
     const SCENARIOS = {
@@ -90,25 +88,42 @@
     const audioEl = document.getElementById('fanfarria');
     const unlockBtn = document.getElementById('unlock-btn');
 
-    function playSound() {
-      audioEl.currentTime = 0;
-      const p = audioEl.play();
-      if (p !== undefined) {
-        p.then(() => {
-          unlockBtn.style.display = 'none';
-        }).catch(() => {
-          // Si el navegador bloquea el autoplay sin clic previo
-          unlockBtn.style.display = 'block';
-        });
+    audioEl.addEventListener('error', () => {
+      const code = audioEl.error?.code;
+      unlockBtn.style.display = 'block';
+      unlockBtn.textContent = `⚠️ Error audio (${code ?? '?'}) · Reintentar`;
+      console.error('[BolaAltaTV] Audio error:', audioEl.error);
+    });
+
+    async function playSound(fromClick = false) {
+      try {
+        audioEl.muted = false;
+        audioEl.volume = 1;
+
+        if (audioEl.error || audioEl.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+          audioEl.load();
+        }
+        if (audioEl.readyState >= 1) {
+          audioEl.currentTime = 0;
+        }
+
+        await audioEl.play();
+        unlockBtn.style.display = 'none';
+      } catch (err) {
+        console.warn('[BolaAltaTV] play() falló:', err);
+        unlockBtn.style.display = 'block';
+        unlockBtn.textContent = fromClick
+          ? `🔊 Reintentar (${err?.name || 'error'})`
+          : '🔊 Escuchar fanfarria';
       }
     }
 
-    unlockBtn.addEventListener('click', playSound);
+    unlockBtn.addEventListener('click', () => playSound(true));
 
     if (imgFile) {
       imgEl.onload = () => {
         stage.classList.add('visible');
-        playSound();
+        playSound(false);
       };
       imgEl.src = imgFile;
     }
